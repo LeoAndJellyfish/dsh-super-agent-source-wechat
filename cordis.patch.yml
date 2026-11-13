@@ -1,0 +1,7 @@
+- insert:
+    - id: super-agent-source-wechat
+      name: dsh-super-agent-source-wechat
+      config:
+        endpoint: http://127.0.0.1:18108
+        tokenRef: WEFLOW_HTTP_TOKEN
+        timeoutMs: 15000

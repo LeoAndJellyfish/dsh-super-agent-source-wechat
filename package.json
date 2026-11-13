@@ -1,0 +1,40 @@
+{
+  "name": "dsh-super-agent-source-wechat",
+  "version": "0.1.0",
+  "description": "Read local WeChat history through WeFlow in DeepSeek Harness.",
+  "license": "MIT",
+  "author": "LeoAndJellyfish",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/LeoAndJellyfish/dsh-super-agent-source-wechat.git"
+  },
+  "homepage": "https://github.com/LeoAndJellyfish/dsh-super-agent-source-wechat#readme",
+  "bugs": { "url": "https://github.com/LeoAndJellyfish/dsh-super-agent-source-wechat/issues" },
+  "keywords": ["deepseek-harness", "dsh", "super-agent", "wechat", "weflow"],
+  "type": "module",
+  "main": "./index.js",
+  "scripts": {
+    "test": "node --test tests/weflow.test.mjs",
+    "test:host": "node scripts/test-dsh.mjs",
+    "check:syntax": "node --check index.js && node --check config.js && node --check weflow.js",
+    "check:package": "node scripts/check-package.mjs"
+  },
+  "engines": { "node": ">=24", "dsh": "0.2.2-rc.1" },
+  "exports": {
+    ".": "./index.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json"
+  },
+  "files": ["index.js", "weflow.js", "config.js", "cordis.patch.yml", "locale/*.json", "icon.svg", "README.md", "LICENSE"],
+  "dsh": { "bundle": { "patch": "./cordis.patch.yml" } },
+  "peerDependencies": {
+    "@deepseek-ai/dsh-tools": "0.2.2-rc.1",
+    "@deepseek-ai/schemastery": "~3.19.0"
+  },
+  "peerDependenciesMeta": {
+    "@deepseek-ai/dsh-tools": { "optional": true },
+    "@deepseek-ai/schemastery": { "optional": true }
+  }
+}
