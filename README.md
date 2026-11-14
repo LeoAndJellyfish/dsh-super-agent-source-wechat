@@ -8,15 +8,17 @@
 
 ## 安装
 
-已核验环境：Windows、DSH `0.2.2-rc.1`、Node 24、WeFlow Rust CLI `v6.0.0`（API v2）。运行时使用 DSH 提供的 SDK。
+兼容 DSH `>=0.2.2-rc.1 <0.2.3-0`，以 `0.2.2-rc.1`、`0.2.2-rc.3` 为 SDK 验证基线。运行时使用 DSH 提供的 SDK，要求 Node 24 及以上。真实历史读取使用 Windows 和 WeFlow Rust CLI `v6.0.0`（API v2）核验。
 
-下载 [v0.1.0 安装包](https://github.com/LeoAndJellyfish/dsh-super-agent-source-wechat/releases/tag/v0.1.0)，在 DSH 插件管理页安装 `.tgz`。Desktop 选择 `desktop` profile。也可从终端安装：
+下载 [v0.1.1 安装包](https://github.com/LeoAndJellyfish/dsh-super-agent-source-wechat/releases/tag/v0.1.1)，在 DSH 插件管理页安装 `.tgz`。Desktop 选择 `desktop` profile。也可从终端安装：
 
 ```powershell
-dsh plugin --profile desktop add "https://github.com/LeoAndJellyfish/dsh-super-agent-source-wechat/releases/download/v0.1.0/dsh-super-agent-source-wechat-0.1.0.tgz"
+dsh plugin --profile desktop add "https://github.com/LeoAndJellyfish/dsh-super-agent-source-wechat/releases/download/v0.1.1/dsh-super-agent-source-wechat-0.1.1.tgz"
 ```
 
 安装后在插件管理页启用「微信历史消息」。
+
+`0.1.1` 修正了旧版将 DSH 版本限定为 `0.2.2-rc.1` 的声明。升级后通过宿主正常版本检查加载，原有会话和 WeFlow 凭据继续使用。
 
 ## 连接 WeFlow
 
@@ -77,15 +79,15 @@ API 测试使用合成数据和临时本机 HTTP 服务。在已安装 DSH Deskt
 npm run test:host
 ```
 
-安装目录可通过 `DSH_INSTALL_DIR` 指定。GitHub CI 在 Linux、Windows 上执行 API、语法和安装包检查；`.tgz` 与 `SHA256SUMS` 保存为 CI 产物。发布步骤见 [发布流程](docs/releasing.md)。
+安装目录可通过 `DSH_INSTALL_DIR` 指定。GitHub CI 在 Linux、Windows 上分别安装上述两个版本的 SDK，执行 13 项 API 测试、5 项宿主测试、语法和安装包检查。宿主测试包含实际版本检查、中英文与图标解析、工具装载、查询和卸载清理。`.tgz` 与 `SHA256SUMS` 保存为 CI 产物。发布步骤见 [发布流程](docs/releasing.md)。
 
 ## 系列路线
 
 | 部分 | 插件职责 | 状态 |
 | --- | --- | --- |
 | 01 · 微信历史源 | 为 DSH 提供历史会话、消息与搜索工具 | 当前仓库 |
-| 微信机器人通道 | 接收本人指令、发送消息 | 规划中 |
-| 通知 | 配合 DSH Schedule 投递模型生成的摘要与结果 | 规划中 |
+| 微信通道 | [dsh-wechat-plugin](https://github.com/xcisxc29/dsh-wechat) 接收指令、路由会话、回传结果和主动推送 | 第三方集成组件 |
+| 定时通知 | DSH Schedule 投递指令，模型调用历史源和通道的 `notify_wechat` | 待联合验收 |
 | 更多平台 | QQ、Slack、Telegram 和邮箱接入 | 规划中 |
 
 各插件独立安装，任务理解与判断由 DSH 会话中的模型完成。

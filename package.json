@@ -1,6 +1,6 @@
 {
   "name": "dsh-super-agent-source-wechat",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Read local WeChat history through WeFlow in DeepSeek Harness.",
   "license": "MIT",
   "author": "LeoAndJellyfish",
@@ -16,10 +16,11 @@
   "scripts": {
     "test": "node --test tests/weflow.test.mjs",
     "test:host": "node scripts/test-dsh.mjs",
+    "test:sdk": "node --test tests/dsh-host.test.mjs",
     "check:syntax": "node --check index.js && node --check config.js && node --check weflow.js",
     "check:package": "node scripts/check-package.mjs"
   },
-  "engines": { "node": ">=24", "dsh": "0.2.2-rc.1" },
+  "engines": { "node": ">=24", "dsh": ">=0.2.2-rc.1 <0.2.3-0" },
   "exports": {
     ".": "./index.js",
     "./locale/*.json": "./locale/*.json",
@@ -30,7 +31,7 @@
   "files": ["index.js", "weflow.js", "config.js", "cordis.patch.yml", "locale/*.json", "icon.svg", "README.md", "LICENSE"],
   "dsh": { "bundle": { "patch": "./cordis.patch.yml" } },
   "peerDependencies": {
-    "@deepseek-ai/dsh-tools": "0.2.2-rc.1",
+    "@deepseek-ai/dsh-tools": ">=0.2.2-rc.1 <0.2.3-0",
     "@deepseek-ai/schemastery": "~3.19.0"
   },
   "peerDependenciesMeta": {

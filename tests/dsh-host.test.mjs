@@ -2,9 +2,32 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { once } from 'node:events';
 import { createServer } from 'node:http';
+import { readFileSync } from 'node:fs';
 import { Context } from '@deepseek-ai/cordis';
 import ToolsService from '@deepseek-ai/dsh-tools';
+import { evaluatePluginCompatibility, getDshRuntimeVersion, readPluginMeta } from '@deepseek-ai/dsh-app-boot';
 import * as plugin from '../index.js';
+
+const manifestUrl = new URL('../package.json', import.meta.url);
+const manifest = JSON.parse(readFileSync(manifestUrl, 'utf8'));
+
+test('bundle manifest passes the actual DSH version gate without an exemption', () => {
+  assert.equal(evaluatePluginCompatibility(manifest), undefined, `DSH ${getDshRuntimeVersion()} rejected the installed bundle manifest`);
+  for (const version of ['0.2.2-rc.1', '0.2.2-rc.3', '0.2.2']) {
+    assert.equal(evaluatePluginCompatibility(manifest, {}, version), undefined, `Expected compatibility with ${version}`);
+  }
+  for (const version of ['0.2.1', '0.2.3-rc.1', '0.3.0']) {
+    assert.equal(evaluatePluginCompatibility(manifest, {}, version)?.exempted, false, `Expected a version gate for ${version}`);
+  }
+});
+
+test('actual DSH metadata resolution reads both locales and the exported icon', () => {
+  const meta = readPluginMeta(manifest.name, manifestUrl.href);
+  assert.equal(meta?.error, undefined);
+  assert.deepEqual(meta?.title, { en: 'WeChat history', zh: '微信历史消息' });
+  assert.equal(typeof meta?.description.zh, 'string');
+  assert.match(meta?.icon, /^data:image\/svg\+xml;base64,/);
+});
 
 async function host(t) {
   const root = new Context();
