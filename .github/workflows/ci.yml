@@ -42,6 +42,7 @@ jobs:
           name: wechat-plugin-${{ github.sha }}
           path: |
             dist/*.tgz
+            dist/*.zip
             dist/SHA256SUMS
           if-no-files-found: error
           retention-days: 30

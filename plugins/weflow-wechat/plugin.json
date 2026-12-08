@@ -1,0 +1,18 @@
+{
+  "name": "weflow-wechat",
+  "displayName": "微信历史消息 (WeFlow)",
+  "version": "0.2.0",
+  "description": "通过本机 WeFlow Rust CLI（API v2）只读查询电脑微信会话、分页读取历史消息与按关键词和时间范围搜索聊天记录。",
+  "logo": "assets/logo.svg",
+  "author": "LeoAndJellyfish",
+  "homepage": "https://github.com/LeoAndJellyfish/dsh-super-agent-source-wechat#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/LeoAndJellyfish/dsh-super-agent-source-wechat.git"
+  },
+  "suggestedPrompts": [
+    "检查本机 WeFlow 微信历史服务连接和令牌状态",
+    "查找名称包含指定关键词的微信群，读取最近 50 条历史消息",
+    "按关键词和日期范围搜索指定微信会话并整理要点"
+  ]
+}

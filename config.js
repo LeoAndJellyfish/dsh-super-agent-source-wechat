@@ -15,7 +15,7 @@ export function readConfig(config = {}) {
     throw new Error('endpoint 的端口无效。');
   }
   if (typeof tokenRef !== 'string' || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(tokenRef)) {
-    throw new Error('tokenRef 须为 DSH 凭据名称，例如 WEFLOW_HTTP_TOKEN。');
+    throw new Error('tokenRef 须为有效的凭据或环境变量名称，例如 WEFLOW_HTTP_TOKEN。');
   }
   if (!Number.isInteger(timeoutMs) || timeoutMs < 100 || timeoutMs > 120000) {
     throw new Error('timeoutMs 须为 100 至 120000 的整数。');

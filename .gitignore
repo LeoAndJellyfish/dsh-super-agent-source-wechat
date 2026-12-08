@@ -2,6 +2,7 @@ node_modules/
 dist/
 .cache/
 *.tgz
+*.zip
 .env
 .env.*
 *.sqlite*

@@ -52,7 +52,7 @@ function fetchJson(config, path, params, token, signal) {
         response.resume();
         req.destroy();
         reject(new Error(status === 401 || status === 403
-          ? 'WeFlow 拒绝访问，请检查 DSH 中的 API 令牌。'
+          ? 'WeFlow 拒绝访问，请检查 WEFLOW_HTTP_TOKEN 或 WeFlow 配置中的 API 令牌。'
           : `WeFlow 返回 HTTP ${status}，请核对服务版本和查询参数。`));
         return;
       }
@@ -112,7 +112,7 @@ export class WeFlowHistory {
     const token = await this.resolveToken(this.config.tokenRef);
     combined.throwIfAborted();
     if (typeof token !== 'string' || !/^[\x21-\x7e]+$/.test(token)) {
-      throw new Error(`请先在 DSH 凭据中设置 ${this.config.tokenRef}，值为 WeFlow API 令牌。`);
+      throw new Error(`请先配置 ${this.config.tokenRef}（DSH 凭据、环境变量或 WeFlow 配置 http_api_token），值为 WeFlow API 令牌。`);
     }
     await this.status(combined);
     const result = await fetchJson(this.config, path, params, token, combined);

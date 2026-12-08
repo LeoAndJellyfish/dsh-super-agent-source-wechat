@@ -1,7 +1,7 @@
 {
   "name": "dsh-super-agent-source-wechat",
-  "version": "0.1.1",
-  "description": "Read local WeChat history through WeFlow in DeepSeek Harness.",
+  "version": "0.2.0",
+  "description": "Read local WeChat history through WeFlow in DeepSeek Harness and Google Antigravity.",
   "license": "MIT",
   "author": "LeoAndJellyfish",
   "repository": {
@@ -10,15 +10,16 @@
   },
   "homepage": "https://github.com/LeoAndJellyfish/dsh-super-agent-source-wechat#readme",
   "bugs": { "url": "https://github.com/LeoAndJellyfish/dsh-super-agent-source-wechat/issues" },
-  "keywords": ["deepseek-harness", "dsh", "super-agent", "wechat", "weflow"],
+  "keywords": ["deepseek-harness", "dsh", "super-agent", "wechat", "weflow", "antigravity", "agent-skills"],
   "type": "module",
   "main": "./index.js",
   "scripts": {
-    "test": "node --test tests/weflow.test.mjs",
+    "test": "node --test tests/weflow.test.mjs tests/antigravity.test.mjs",
     "test:host": "node scripts/test-dsh.mjs",
     "test:sdk": "node --test tests/dsh-host.test.mjs",
-    "check:syntax": "node --check index.js && node --check config.js && node --check weflow.js",
-    "check:package": "node scripts/check-package.mjs"
+    "check:syntax": "node --check index.js && node --check config.js && node --check weflow.js && node --check scripts/check-package.mjs && node --check scripts/install-antigravity.mjs && node --check plugins/weflow-wechat/skills/weflow-wechat/scripts/token.mjs && node --check plugins/weflow-wechat/skills/weflow-wechat/scripts/weflow-query.mjs",
+    "check:package": "node scripts/check-package.mjs",
+    "install:antigravity": "node scripts/install-antigravity.mjs"
   },
   "engines": { "node": ">=24", "dsh": ">=0.2.2-rc.1 <0.2.3-0" },
   "exports": {

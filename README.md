@@ -1,24 +1,39 @@
-# DSH Super Agent · 微信历史消息
+# DSH Super Agent · 微信历史消息（DSH & Antigravity）
 
 **DSH Super Agent 系列 · 第 01 部分**
 
-为 DeepSeek Harness（DSH）提供微信历史读取工具。插件通过本机 [WeFlow Rust CLI](https://github.com/334456777/WeFlow) 查询会话、分页读取历史消息和搜索聊天内容。
+为 **DeepSeek Harness（DSH）** 与 **Google Antigravity** 提供只读的微信历史读取插件与技能。通过本机 [WeFlow Rust CLI](https://github.com/334456777/WeFlow) 查询会话、分页读取历史消息和搜索聊天内容。
 
 模型根据返回的消息、发送者、时间和引用自行完成任务提取、归并和去重。查询按需执行，任务判断与读取源解耦。
 
 ## 安装
 
+### DeepSeek Harness（DSH）
+
 兼容 DSH `>=0.2.2-rc.1 <0.2.3-0`，以 `0.2.2-rc.1`、`0.2.2-rc.3` 为 SDK 验证基线。运行时使用 DSH 提供的 SDK，要求 Node 24 及以上。真实历史读取使用 Windows 和 WeFlow Rust CLI `v6.0.0`（API v2）核验。
 
-下载 [v0.1.1 安装包](https://github.com/LeoAndJellyfish/dsh-super-agent-source-wechat/releases/tag/v0.1.1)，在 DSH 插件管理页安装 `.tgz`。Desktop 选择 `desktop` profile。也可从终端安装：
+下载 [v0.2.0 安装包](https://github.com/LeoAndJellyfish/dsh-super-agent-source-wechat/releases/tag/v0.2.0)，在 DSH 插件管理页安装 `.tgz`。Desktop 选择 `desktop` profile。也可从终端安装：
 
 ```powershell
-dsh plugin --profile desktop add "https://github.com/LeoAndJellyfish/dsh-super-agent-source-wechat/releases/download/v0.1.1/dsh-super-agent-source-wechat-0.1.1.tgz"
+dsh plugin --profile desktop add "https://github.com/LeoAndJellyfish/dsh-super-agent-source-wechat/releases/download/v0.2.0/dsh-super-agent-source-wechat-0.2.0.tgz"
 ```
 
 安装后在插件管理页启用「微信历史消息」。
 
-`0.1.1` 修正了旧版将 DSH 版本限定为 `0.2.2-rc.1` 的声明。升级后通过宿主正常版本检查加载，原有会话和 WeFlow 凭据继续使用。
+### Google Antigravity（插件 & Agent Skill）
+
+仓库 [plugins/weflow-wechat/](plugins/weflow-wechat/README.md) 提供零第三方依赖的 Antigravity 原生插件与 `SKILL.md` 技能包（要求 Node 24 及以上）：
+
+- **从源码一键安装至本机 `~/.gemini/config/plugins/weflow-wechat`**：
+
+  ```powershell
+  npm run install:antigravity
+  ```
+
+- **从 GitHub Release 压缩包安装**：下载 `weflow-wechat-antigravity-0.2.0.zip`，解压到 `~/.gemini/config/plugins/`（确保路径为 `~/.gemini/config/plugins/weflow-wechat/plugin.json`）。
+- **仅作为独立 Agent Skill 使用**：复制 `plugins/weflow-wechat/skills/weflow-wechat/` 到任意兼容 [Agent Skills](https://agentskills.io/specification) 的技能目录（如 `~/.gemini/config/skills/weflow-wechat/` 或 `~/.agents/skills/weflow-wechat/`）。
+
+Antigravity 会自动发现全局插件目录中的 `weflow-wechat` 并暴露技能 [weflow-wechat](plugins/weflow-wechat/skills/weflow-wechat/SKILL.md)。
 
 ## 连接 WeFlow
 
@@ -30,13 +45,14 @@ dsh plugin --profile desktop add "https://github.com/LeoAndJellyfish/dsh-super-a
    ```
 
    WeFlow 也支持在自身配置中保存 `http_api_token`；选择该方式时，DSH 使用同一令牌。
-3. 在 DSH 凭据管理中保存名为 `WEFLOW_HTTP_TOKEN` 的凭据，值与 WeFlow API 令牌相同。插件每次查询从 DSH 凭据服务读取最新值。
-4. 在 DSH 对话中要求检查微信连接，再列出会话。`wechat_status` 检查 HTTP 服务和 API 版本；`wechat_sessions` 成功时可确认账号历史查询正常。
+3. **DSH 凭据配置**：在 DSH 凭据管理中保存名为 `WEFLOW_HTTP_TOKEN` 的凭据，值与 WeFlow API 令牌相同；插件每次查询从 DSH 凭据服务读取最新值。
+4. **Antigravity 令牌解析**：CLI 脚本优先读取环境变量 `WEFLOW_HTTP_TOKEN`（或 `--token-ref` 指定变量）；未设置时自动读取本机 WeFlow `config.json`（Windows：`%APPDATA%\weflow\config.json`）当前 profile 下的 `http_api_token`。
+5. 在 DSH 或 Antigravity 对话中要求检查微信连接，再列出会话。DSH 工具 `wechat_status` / `wechat_sessions` 与 Antigravity 技能命令 `weflow-query.mjs status` / `sessions` 均可用于确认历史查询正常。
 
 | 配置项 | 默认值 | 用途 |
 | --- | --- | --- |
 | `endpoint` | `http://127.0.0.1:18108` | 本机 HTTP 地址，支持字面 `127.0.0.1` 和 `[::1]` |
-| `tokenRef` | `WEFLOW_HTTP_TOKEN` | DSH 凭据名称 |
+| `tokenRef` | `WEFLOW_HTTP_TOKEN` | DSH 凭据名称 / Antigravity 环境变量名 |
 | `timeoutMs` | `15000` | 单次 HTTP 请求超时，单位为毫秒 |
 
 ## 工具
@@ -79,7 +95,7 @@ API 测试使用合成数据和临时本机 HTTP 服务。在已安装 DSH Deskt
 npm run test:host
 ```
 
-安装目录可通过 `DSH_INSTALL_DIR` 指定。GitHub CI 在 Linux、Windows 上分别安装上述两个版本的 SDK，执行 13 项 API 测试、5 项宿主测试、语法和安装包检查。宿主测试包含实际版本检查、中英文与图标解析、工具装载、查询和卸载清理。`.tgz` 与 `SHA256SUMS` 保存为 CI 产物。发布步骤见 [发布流程](docs/releasing.md)。
+安装目录可通过 `DSH_INSTALL_DIR` 指定。GitHub CI 在 Linux、Windows 上分别安装上述两个版本的 SDK，执行全部 API 与 Antigravity 单元/CLI 测试、5 项宿主测试、语法和双发行包（`.tgz` 与 `.zip`）核验。`.tgz`、`weflow-wechat-antigravity-<version>.zip` 与 `SHA256SUMS` 保存为 CI 产物。发布步骤见 [发布流程](docs/releasing.md)。
 
 ## 系列路线
 

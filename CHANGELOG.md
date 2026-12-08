@@ -1,5 +1,13 @@
 # 更新记录
 
+## 0.2.0 — 2026-12-08
+
+- 新增 Google Antigravity 插件与独立 Agent Skill 适配（[plugins/weflow-wechat](plugins/weflow-wechat/README.md)），与 DSH 插件共用 `config.js` 和 `weflow.js` 核心。
+- 新增 `scripts/weflow-query.mjs` CLI（支持 `status`、`sessions`、`messages`、`search`，提供 `--since-iso`/`--start-iso`/`--end-iso` 日期换算，以及适配 Windows PowerShell 的 `--stdin` JSON 与 `--keyword-base64` 安全传参）。
+- 新增 `scripts/token.mjs` 本地令牌解析器，支持优先读取环境变量 `WEFLOW_HTTP_TOKEN` 或自动回退读取本机 WeFlow `config.json` 中的 `http_api_token`。
+- 新增 `scripts/install-antigravity.mjs`（`npm run install:antigravity`）一键安装脚本；扩展 `scripts/check-package.mjs` 构建并核验 `weflow-wechat-antigravity-0.2.0.zip` 与 `SHA256SUMS`。
+- 补充 `tests/antigravity.test.mjs` 单元测试与集成测试，并将核心错误提示语调整为兼容 DSH 与 Antigravity 的中性表述。
+
 ## 0.1.1 — 2026-11-14
 
 - 修正 DSH 兼容声明和工具 SDK peer 范围，支持 `>=0.2.2-rc.1 <0.2.3-0`，覆盖桌面版 `0.2.2-rc.3`。
