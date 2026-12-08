@@ -14,7 +14,7 @@
   "type": "module",
   "main": "./index.js",
   "scripts": {
-    "test": "node --test tests/weflow.test.mjs tests/antigravity.test.mjs",
+    "test": "node --test --test-concurrency=1 tests/weflow.test.mjs tests/antigravity.test.mjs",
     "test:host": "node scripts/test-dsh.mjs",
     "test:sdk": "node --test tests/dsh-host.test.mjs",
     "check:syntax": "node --check index.js && node --check config.js && node --check weflow.js && node --check scripts/check-package.mjs && node --check scripts/install-antigravity.mjs && node --check plugins/weflow-wechat/skills/weflow-wechat/scripts/token.mjs && node --check plugins/weflow-wechat/skills/weflow-wechat/scripts/weflow-query.mjs",
