@@ -13,10 +13,10 @@ const manifest = JSON.parse(readFileSync(manifestUrl, 'utf8'));
 
 test('bundle manifest passes the actual DSH version gate without an exemption', () => {
   assert.equal(evaluatePluginCompatibility(manifest), undefined, `DSH ${getDshRuntimeVersion()} rejected the installed bundle manifest`);
-  for (const version of ['0.2.2-rc.1', '0.2.2-rc.3', '0.2.2']) {
+  for (const version of ['0.2.2-rc.1', '0.2.2-rc.3', '0.2.2', '0.3.0-rc.1', '0.3.0']) {
     assert.equal(evaluatePluginCompatibility(manifest, {}, version), undefined, `Expected compatibility with ${version}`);
   }
-  for (const version of ['0.2.1', '0.2.3-rc.1', '0.3.0']) {
+  for (const version of ['0.2.1', '0.4.0-rc.1', '0.4.0']) {
     assert.equal(evaluatePluginCompatibility(manifest, {}, version)?.exempted, false, `Expected a version gate for ${version}`);
   }
 });
@@ -29,6 +29,8 @@ test('actual DSH metadata resolution reads both locales and the exported icon', 
   assert.match(meta?.icon, /^data:image\/svg\+xml;base64,/);
 });
 
+const listTools = root => (typeof root.tools.getAll === 'function' ? root.tools.getAll() : root.tools.schemas());
+
 async function host(t) {
   const root = new Context();
   const dependencies = root.plugin({
@@ -40,6 +42,12 @@ async function host(t) {
   });
   await dependencies.await();
   await root.plugin(ToolsService).await();
+  try {
+    const nativeRegistry = await import('@deepseek-ai/dsh-tool-registry-native');
+    await root.plugin(nativeRegistry).await();
+  } catch (error) {
+    if (error?.code !== 'ERR_MODULE_NOT_FOUND') throw error;
+  }
   t.after(() => root.fiber.dispose());
   return root;
 }
@@ -49,14 +57,14 @@ test('installs four native DSH tools and removes them on unload and reload', asy
   const fork = root.plugin(plugin, {});
   await fork.await();
   const expected = ['wechat_status', 'wechat_sessions', 'wechat_messages', 'wechat_search'];
-  assert.deepEqual(root.tools.schemas().map(tool => tool.name), expected);
+  assert.deepEqual(listTools(root).map(tool => tool.name), expected);
   assert.equal(root.tools.get('wechat_search').parameters.properties.start.type, 'integer');
   await assert.rejects(root.tools.get('wechat_messages').execute({ sessionId: 'one', limit: 'many' }, {}), /invalid arguments/);
   await assert.rejects(root.tools.get('wechat_messages').execute({ sessionId: 'one', limit: 0 }, {}), /limit/);
   await fork.dispose();
-  assert.deepEqual(root.tools.schemas(), []);
+  assert.deepEqual(listTools(root), []);
   await root.plugin(plugin, {}).await();
-  assert.deepEqual(root.tools.schemas().map(tool => tool.name), expected);
+  assert.deepEqual(listTools(root).map(tool => tool.name), expected);
 });
 
 test('native tool body and rendered result read history through the actual SDK', async t => {
@@ -105,5 +113,5 @@ test('disposing the DSH plugin aborts an in-flight query', { timeout: 2000 }, as
   await reached;
   await fork.dispose();
   await assert.rejects(pending);
-  assert.deepEqual(root.tools.schemas(), []);
+  assert.deepEqual(listTools(root), []);
 });

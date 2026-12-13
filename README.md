@@ -10,12 +10,12 @@
 
 ### DeepSeek Harness（DSH）
 
-兼容 DSH `>=0.2.2-rc.1 <0.2.3-0`，以 `0.2.2-rc.1`、`0.2.2-rc.3` 为 SDK 验证基线。运行时使用 DSH 提供的 SDK，要求 Node 24 及以上。真实历史读取使用 Windows 和 WeFlow Rust CLI `v6.0.0`（API v2）核验。
+兼容 DSH `>=0.2.2-rc.1 <0.4.0-0`，以 `0.2.2-rc.3` 与 `0.3.0-rc.1` 为 SDK 验证基线。运行时使用 DSH 提供的 SDK，要求 Node 24 及以上。真实历史读取使用 Windows 和 WeFlow Rust CLI `v6.0.0`（API v2）核验。
 
-下载 [v0.2.0 安装包](https://github.com/LeoAndJellyfish/dsh-super-agent-source-wechat/releases/tag/v0.2.0)，在 DSH 插件管理页安装 `.tgz`。Desktop 选择 `desktop` profile。也可从终端安装：
+下载 [v0.2.1 安装包](https://github.com/LeoAndJellyfish/dsh-super-agent-source-wechat/releases/tag/v0.2.1)，在 DSH 插件管理页安装 `.tgz`。Desktop 选择 `desktop` profile。也可从终端安装：
 
 ```powershell
-dsh plugin --profile desktop add "https://github.com/LeoAndJellyfish/dsh-super-agent-source-wechat/releases/download/v0.2.0/dsh-super-agent-source-wechat-0.2.0.tgz"
+dsh plugin --profile desktop add "https://github.com/LeoAndJellyfish/dsh-super-agent-source-wechat/releases/download/v0.2.1/dsh-super-agent-source-wechat-0.2.1.tgz"
 ```
 
 安装后在插件管理页启用「微信历史消息」。
@@ -30,7 +30,7 @@ dsh plugin --profile desktop add "https://github.com/LeoAndJellyfish/dsh-super-a
   npm run install:antigravity
   ```
 
-- **从 GitHub Release 压缩包安装**：下载 `weflow-wechat-antigravity-0.2.0.zip`，解压到 `~/.gemini/config/plugins/`（确保路径为 `~/.gemini/config/plugins/weflow-wechat/plugin.json`）。
+- **从 GitHub Release 压缩包安装**：下载 `weflow-wechat-antigravity-0.2.1.zip`，解压到 `~/.gemini/config/plugins/`（确保路径为 `~/.gemini/config/plugins/weflow-wechat/plugin.json`）。
 - **仅作为独立 Agent Skill 使用**：复制 `plugins/weflow-wechat/skills/weflow-wechat/` 到任意兼容 [Agent Skills](https://agentskills.io/specification) 的技能目录（如 `~/.gemini/config/skills/weflow-wechat/` 或 `~/.agents/skills/weflow-wechat/`）。
 
 Antigravity 会自动发现全局插件目录中的 `weflow-wechat` 并暴露技能 [weflow-wechat](plugins/weflow-wechat/skills/weflow-wechat/SKILL.md)。

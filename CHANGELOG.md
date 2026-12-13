@@ -1,5 +1,11 @@
 # 更新记录
 
+## 0.2.1 — 2026-12-13
+
+- 扩展 DSH 兼容声明至 `>=0.2.2-rc.1 <0.4.0-0`（适配桌面版 `0.3.0-rc.1` 与 `0.3.x` 系列），并将 peer 依赖范围调整为 `@deepseek-ai/dsh-tools >=0.2.2-rc.1 <0.4.0-0`、`@deepseek-ai/schemastery >=3.19.0 <4.0.0`。
+- 更新宿主回归测试以适配 `@deepseek-ai/dsh-tools@0.3.0-rc.1`（挂载 `@deepseek-ai/dsh-tool-registry-native` 并兼容 `tools.getAll()` / `tools.schemas()`）。
+- 更新 CI 矩阵，在 Linux 与 Windows 上同时针对 DSH `0.2.2-rc.3` 和 `0.3.0-rc.1` SDK 执行验证。
+
 ## 0.2.0 — 2026-12-08
 
 - 新增 Google Antigravity 插件与独立 Agent Skill 适配（[plugins/weflow-wechat](plugins/weflow-wechat/README.md)），与 DSH 插件共用 `config.js` 和 `weflow.js` 核心。

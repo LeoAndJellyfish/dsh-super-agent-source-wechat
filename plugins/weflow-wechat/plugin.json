@@ -1,7 +1,7 @@
 {
   "name": "weflow-wechat",
   "displayName": "微信历史消息 (WeFlow)",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "通过本机 WeFlow Rust CLI（API v2）只读查询电脑微信会话、分页读取历史消息与按关键词和时间范围搜索聊天记录。",
   "logo": "assets/logo.svg",
   "author": "LeoAndJellyfish",
