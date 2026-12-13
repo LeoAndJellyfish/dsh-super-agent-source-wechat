@@ -1,0 +1,11 @@
+# WeFlow local PC WeChat read-only MCP connector bundle for DeepSeek Harness (0.3+)
+- insert:
+    - id: mcp-server-weflow-wechat
+      name: '@deepseek-ai/dsh-mcp-manager/server'
+      config:
+        serverName: weflow-wechat
+        transport: stdio
+        command: node
+        args:
+          - !!js process.getBuiltinModule('node:module').createRequire(new URL('package.json', baseUrl)).resolve('weflow-wechat-mcp/bin')
+        env: {}

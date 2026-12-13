@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "微信历史消息（WeFlow MCP）",
+    "description": "零依赖挂载 weflow-wechat-mcp stdio 服务到 DeepSeek Harness 连接器，支持检查 WeFlow 状态、检索微信会话、游标分页读取消息与搜索聊天记录。"
+  }
+}

@@ -1,6 +1,6 @@
 {
   "name": "weflow-wechat-mcp",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Zero-dependency stdio MCP server for reading local PC WeChat chat histories through WeFlow Rust CLI (API v2).",
   "license": "MIT",
   "author": "LeoAndJellyfish",
@@ -12,6 +12,7 @@
   "bugs": { "url": "https://github.com/LeoAndJellyfish/dsh-super-agent-source-wechat/issues" },
   "keywords": ["wechat", "weflow", "mcp", "deepseek-harness", "dsh", "antigravity", "codex", "agent-skills"],
   "type": "module",
+  "main": "./src/mcp-server.mjs",
   "bin": {
     "weflow-wechat-mcp": "./bin/weflow-wechat-mcp.mjs"
   },
@@ -21,17 +22,32 @@
     "check:package": "node scripts/check-package.mjs",
     "install:antigravity": "node scripts/install-antigravity.mjs"
   },
-  "engines": { "node": ">=24" },
+  "engines": {
+    "node": ">=24",
+    "dsh": ">=0.3.0-rc.1 <0.4.0-0"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
   "exports": {
     ".": "./src/mcp-server.mjs",
+    "./bin": "./bin/weflow-wechat-mcp.mjs",
     "./weflow": "./src/weflow.mjs",
     "./token": "./src/token.mjs",
     "./config": "./src/config.mjs",
+    "./icon": "./plugins/weflow-wechat/assets/logo.svg",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./locale/*.json": "./locale/*.json",
     "./package.json": "./package.json"
   },
   "files": [
     "bin/weflow-wechat-mcp.mjs",
     "src/*.mjs",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "plugins/weflow-wechat/assets/logo.svg",
     "README.md",
     "LICENSE"
   ]

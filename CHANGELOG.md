@@ -1,5 +1,10 @@
 # 更新记录
 
+## 1.1.0 — 2026-12-13
+
+- 新增极简 DSH `0.3+` MCP 连接器 Bundle 元数据（`cordis.patch.yml`、`locale/en.json`、`locale/zh.json`、`package.json` 的 `dsh.bundle`、`engines.dsh` 与 `./bin` / `./icon` 导出），零 DSH 胶水 JS 代码即可通过 DSH 插件市场一键安装并自动注册到 **插件 → 连接器**。
+- 更新打包校验（`scripts/check-package.mjs`）与接入文档（`README.md`）。
+
 ## 1.0.0 — 2026-12-13
 
 **架构收拢为单一标准 MCP 核心（`weflow-wechat-mcp`）**：

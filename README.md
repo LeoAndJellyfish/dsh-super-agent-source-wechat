@@ -24,7 +24,16 @@
 
 ### 1. DeepSeek Harness（DSH 0.3+ 官方连接器）
 
-在 DSH 的 **插件 → 连接器 → 添加 MCP 服务器** 中选择 `stdio` 传输并填入：
+#### 方式 A：在 DSH 插件市场一键安装（推荐，零手工配置）
+
+本仓库同时是一个**极简 DSH MCP 连接器 Bundle**（不含任何 DSH 胶水 JS 代码，仅通过 `cordis.patch.yml` 自动挂载 `@deepseek-ai/dsh-mcp-manager/server` 并指向包内的 `bin/weflow-wechat-mcp.mjs`）：
+
+1. 在 DSH **插件 → 发现** 中安装「**微信历史消息（WeFlow MCP）**」（或通过 CLI 执行 `dsh plugin add "git+https://github.com/LeoAndJellyfish/dsh-super-agent-source-wechat.git#v1.1.0"`）。
+2. 重启后即可在 **插件 → 连接器** 看到自动挂载的 `weflow-wechat` stdio MCP 服务；若需临时停用，直接在插件或连接器页面关闭开关即可。
+
+#### 方式 B：手动添加 / 从 Codex 导入
+
+也可以在 DSH 的 **插件 → 连接器 → 添加 MCP 服务器** 中选择 `stdio` 传输并填入：
 
 - **名称**：`weflow-wechat`
 - **命令**：`node`

@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "WeChat History (WeFlow MCP)",
+    "description": "Connects the zero-dependency weflow-wechat-mcp stdio server to DeepSeek Harness so agents can inspect WeFlow status, list chats, paginate messages, and search history."
+  }
+}
