@@ -6,7 +6,6 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const BUNDLE_SRC = path.join(ROOT, 'plugins', 'weflow-wechat');
-const SCRIPTS_DEST = path.join(BUNDLE_SRC, 'skills', 'weflow-wechat', 'scripts');
 
 function parseArgs(argv) {
   let pluginsDir = process.env.ANTIGRAVITY_PLUGINS_DIR?.trim() || path.join(os.homedir(), '.gemini', 'config', 'plugins');
@@ -26,32 +25,39 @@ function parseArgs(argv) {
 }
 
 /**
- * Sync shared WeFlow core files and install the Antigravity plugin bundle cleanly.
+ * Install the Antigravity MCP plugin cleanly by staging the shared MCP server inside `targetDir/server/`.
  */
 export function installAntigravityPlugin({ pluginsDir } = {}) {
   const resolvedPluginsDir = path.resolve(
     pluginsDir || process.env.ANTIGRAVITY_PLUGINS_DIR?.trim() || path.join(os.homedir(), '.gemini', 'config', 'plugins'),
   );
   const targetDir = path.join(resolvedPluginsDir, 'weflow-wechat');
-
-  mkdirSync(SCRIPTS_DEST, { recursive: true });
-  for (const sharedFile of ['config.js', 'weflow.js']) {
-    copyFileSync(path.join(ROOT, sharedFile), path.join(SCRIPTS_DEST, sharedFile));
-  }
+  const serverDir = path.join(targetDir, 'server');
 
   mkdirSync(resolvedPluginsDir, { recursive: true });
   rmSync(targetDir, { recursive: true, force: true });
   cpSync(BUNDLE_SRC, targetDir, { recursive: true });
 
+  mkdirSync(path.join(serverDir, 'bin'), { recursive: true });
+  mkdirSync(path.join(serverDir, 'src'), { recursive: true });
+  copyFileSync(path.join(ROOT, 'package.json'), path.join(serverDir, 'package.json'));
+  copyFileSync(path.join(ROOT, 'bin', 'weflow-wechat-mcp.mjs'), path.join(serverDir, 'bin', 'weflow-wechat-mcp.mjs'));
+  for (const srcFile of ['config.mjs', 'token.mjs', 'weflow.mjs', 'mcp-server.mjs']) {
+    copyFileSync(path.join(ROOT, 'src', srcFile), path.join(serverDir, 'src', srcFile));
+  }
+
   const required = [
     'plugin.json',
+    'mcp_config.json',
     'README.md',
     'assets/logo.svg',
     'skills/weflow-wechat/SKILL.md',
-    'skills/weflow-wechat/scripts/config.js',
-    'skills/weflow-wechat/scripts/weflow.js',
-    'skills/weflow-wechat/scripts/token.mjs',
-    'skills/weflow-wechat/scripts/weflow-query.mjs',
+    'server/package.json',
+    'server/bin/weflow-wechat-mcp.mjs',
+    'server/src/config.mjs',
+    'server/src/token.mjs',
+    'server/src/weflow.mjs',
+    'server/src/mcp-server.mjs',
   ];
   for (const rel of required) {
     if (!existsSync(path.join(targetDir, rel))) {

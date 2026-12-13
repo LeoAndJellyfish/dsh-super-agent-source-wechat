@@ -33,9 +33,9 @@ function buildZip(entries) {
   const localParts = [];
   const centralParts = [];
   let offset = 0;
-  // Deterministic DOS timestamp: 2026-12-08 00:00:00
+  // Deterministic DOS timestamp: 2026-12-13 00:00:00
   const dosTime = 0;
-  const dosDate = ((2026 - 1980) << 9) | (12 << 5) | 8;
+  const dosDate = ((2026 - 1980) << 9) | (12 << 5) | 13;
 
   for (const { zipPath, data } of entries) {
     const nameBuf = Buffer.from(zipPath, 'utf8');
@@ -138,19 +138,27 @@ function readZipEntries(archive) {
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const manifest = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
-assert.equal(manifest.name, 'dsh-super-agent-source-wechat');
+assert.equal(manifest.name, 'weflow-wechat-mcp');
 assert.equal(manifest.license, 'MIT');
-assert.equal(manifest.dsh.bundle.patch, './cordis.patch.yml');
 assert.ok(process.env.npm_execpath, 'Run this check with npm run check:package.');
 mkdirSync(join(root, 'dist'), { recursive: true });
 
-// 1. Build and inspect the DSH npm tarball
+// 1. Build and inspect the standalone MCP npm tarball
 const result = JSON.parse(execFileSync(process.execPath, [process.env.npm_execpath, 'pack', '--ignore-scripts', '--json', '--pack-destination', 'dist'], {
   cwd: root, encoding: 'utf8', windowsHide: true,
 }));
 assert.equal(result.length, 1);
 assert.equal(result[0].version, manifest.version);
-const expected = ['LICENSE', 'README.md', 'config.js', 'cordis.patch.yml', 'icon.svg', 'index.js', 'locale/en.json', 'locale/zh.json', 'package.json', 'weflow.js'].sort();
+const expected = [
+  'LICENSE',
+  'README.md',
+  'bin/weflow-wechat-mcp.mjs',
+  'package.json',
+  'src/config.mjs',
+  'src/mcp-server.mjs',
+  'src/token.mjs',
+  'src/weflow.mjs',
+].sort();
 assert.deepEqual(result[0].files.map(file => file.path).sort(), expected);
 
 const filename = result[0].filename;
@@ -169,11 +177,11 @@ for (let offset = 0; offset + 512 <= tar.length;) {
   entries.set(name, tar.subarray(offset + 512, offset + 512 + size));
   offset += 512 + Math.ceil(size / 512) * 512;
 }
-assert.deepEqual([...entries.keys()].sort(), expected.map(path => `package/${path}`).sort());
-for (const path of expected) assert.deepEqual(entries.get(`package/${path}`), readFileSync(join(root, path)), `Packed content differs: ${path}`);
+assert.deepEqual([...entries.keys()].sort(), expected.map(p => `package/${p}`).sort());
+for (const p of expected) assert.deepEqual(entries.get(`package/${p}`), readFileSync(join(root, p)), `Packed content differs: ${p}`);
 assert.equal(JSON.parse(entries.get('package/package.json')).version, manifest.version);
 
-// 2. Validate, pack, and inspect the Antigravity plugin ZIP
+// 2. Validate, pack, and inspect the Antigravity MCP plugin ZIP (staging shared server/ in memory)
 const agyRoot = join(root, 'plugins', 'weflow-wechat');
 const agyManifest = JSON.parse(readFileSync(join(agyRoot, 'plugin.json'), 'utf8'));
 assert.equal(agyManifest.name, 'weflow-wechat');
@@ -184,22 +192,34 @@ for (const key of Object.keys(agyManifest)) {
 assert.ok(typeof agyManifest.logo === 'string' && agyManifest.logo.endsWith('.svg'));
 assert.equal(statSync(join(agyRoot, agyManifest.logo)).isFile(), true);
 
+const mcpConfig = JSON.parse(readFileSync(join(agyRoot, 'mcp_config.json'), 'utf8'));
+assert.equal(mcpConfig.mcpServers?.['weflow-wechat']?.command, 'node');
+assert.deepEqual(mcpConfig.mcpServers?.['weflow-wechat']?.args, ['${PLUGIN_ROOT}/server/bin/weflow-wechat-mcp.mjs']);
+
 const skillMd = readFileSync(join(agyRoot, 'skills', 'weflow-wechat', 'SKILL.md'), 'utf8');
 assert.match(skillMd, /^---\r?\n[\s\S]*?\bname:\s*weflow-wechat\b[\s\S]*?\bdescription:\s*\S+/);
 
-for (const sharedFile of ['config.js', 'weflow.js']) {
-  assert.deepEqual(
-    readFileSync(join(agyRoot, 'skills', 'weflow-wechat', 'scripts', sharedFile)),
-    readFileSync(join(root, sharedFile)),
-    `Antigravity copy of ${sharedFile} drifted from repository root.`,
-  );
-}
+const stagedServerEntries = [
+  { absPath: join(root, 'package.json'), zipPath: 'weflow-wechat/server/package.json' },
+  { absPath: join(root, 'bin', 'weflow-wechat-mcp.mjs'), zipPath: 'weflow-wechat/server/bin/weflow-wechat-mcp.mjs' },
+  ...['config.mjs', 'token.mjs', 'weflow.mjs', 'mcp-server.mjs'].map(file => ({
+    absPath: join(root, 'src', file),
+    zipPath: `weflow-wechat/server/src/${file}`,
+  })),
+].sort((a, b) => a.zipPath.localeCompare(b.zipPath));
 
-const agyFiles = collectFiles(agyRoot, 'weflow-wechat').map(item => ({
-  ...item,
-  zipPath: item.relPath,
-  data: readFileSync(item.absPath),
-}));
+const agyFiles = [
+  ...collectFiles(agyRoot, 'weflow-wechat').map(item => ({
+    ...item,
+    zipPath: item.relPath,
+    data: readFileSync(item.absPath),
+  })),
+  ...stagedServerEntries.map(item => ({
+    ...item,
+    data: readFileSync(item.absPath),
+  })),
+].sort((a, b) => a.zipPath.localeCompare(b.zipPath));
+
 const zipFilename = `weflow-wechat-antigravity-${manifest.version}.zip`;
 const zipBuf = buildZip(agyFiles);
 writeFileSync(join(root, 'dist', zipFilename), zipBuf);

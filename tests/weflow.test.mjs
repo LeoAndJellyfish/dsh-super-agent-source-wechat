@@ -1,9 +1,13 @@
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
-import { test } from 'node:test';
 import { once } from 'node:events';
-import { readConfig, MAX_RESPONSE_BYTES } from '../config.js';
-import { WeFlowHistory } from '../weflow.js';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { test } from 'node:test';
+import { MAX_RESPONSE_BYTES, parseIsoToUnixSeconds, readConfig } from '../src/config.mjs';
+import { defaultWeFlowConfigPath, readWeFlowConfigToken, resolveLocalToken } from '../src/token.mjs';
+import { WeFlowHistory } from '../src/weflow.mjs';
 
 const secret = 'fixture-token-never-returned';
 const row = (id, extra = {}) => ({
@@ -11,6 +15,12 @@ const row = (id, extra = {}) => ({
   sortSeq: 1794300000000 + id, isSend: 0, senderUsername: 'wxid_sender',
   parsedContent: `消息 ${id}`, messageKey: `message_0:${id}`, _cursor: `cursor:${id}`, ...extra,
 });
+
+function withTempDir(t) {
+  const dir = mkdtempSync(path.join(os.tmpdir(), 'weflow-core-test-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  return dir;
+}
 
 async function fixture(t, handle, config = {}) {
   const calls = [];
@@ -37,6 +47,64 @@ test('accepts literal loopback origins and rejects aliases, paths and credential
   }
   assert.throws(() => readConfig({ tokenRef: 'secret\nheader' }), /tokenRef/);
   assert.throws(() => readConfig({ timeoutMs: 0 }), /timeoutMs/);
+});
+
+test('defaultWeFlowConfigPath resolves Windows, macOS, Linux and WEFLOW_CONFIG_PATH override', () => {
+  assert.equal(
+    defaultWeFlowConfigPath({ platform: 'win32', env: { APPDATA: 'C:\\Users\\Alice\\AppData\\Roaming' }, homedir: 'C:\\Users\\Alice' }),
+    path.join('C:\\Users\\Alice\\AppData\\Roaming', 'weflow', 'config.json'),
+  );
+  assert.equal(
+    defaultWeFlowConfigPath({ platform: 'darwin', env: {}, homedir: '/Users/alice' }),
+    path.join('/Users/alice', 'Library', 'Application Support', 'weflow', 'config.json'),
+  );
+  assert.equal(
+    defaultWeFlowConfigPath({ platform: 'linux', env: { XDG_CONFIG_HOME: '/home/alice/.cfg' }, homedir: '/home/alice' }),
+    path.join('/home/alice/.cfg', 'weflow', 'config.json'),
+  );
+  assert.equal(
+    defaultWeFlowConfigPath({ platform: 'linux', env: { WEFLOW_CONFIG_PATH: '/custom/weflow.json' }, homedir: '/home/alice' }),
+    path.resolve('/custom/weflow.json'),
+  );
+});
+
+test('resolveLocalToken prioritizes env over WeFlow config.json profiles and ignores invalid values', t => {
+  const dir = withTempDir(t);
+  const cfgPath = path.join(dir, 'config.json');
+  writeFileSync(cfgPath, JSON.stringify({
+    current_profile: 'work',
+    http_api_token: 'top-fallback-token',
+    profiles: {
+      default: { http_api_token: 'default-token' },
+      work: { http_api_token: 'profile-work-token', decrypt_key: 'never-expose' },
+    },
+  }));
+
+  assert.equal(readWeFlowConfigToken(cfgPath), 'profile-work-token');
+  assert.deepEqual(
+    resolveLocalToken('WEFLOW_HTTP_TOKEN', { env: {}, configPath: cfgPath }),
+    { token: 'profile-work-token', source: 'weflow-config' },
+  );
+  assert.deepEqual(
+    resolveLocalToken('WEFLOW_HTTP_TOKEN', { env: { WEFLOW_HTTP_TOKEN: 'env-token' }, configPath: cfgPath }),
+    { token: 'env-token', source: 'env' },
+  );
+
+  writeFileSync(cfgPath, '{invalid json');
+  assert.deepEqual(
+    resolveLocalToken('WEFLOW_HTTP_TOKEN', { env: { WEFLOW_HTTP_TOKEN: 'bad token space' }, configPath: cfgPath }),
+    { token: undefined, source: null },
+  );
+});
+
+test('parseIsoToUnixSeconds converts YYYY-MM-DD start/end bounds and ISO timestamps accurately', () => {
+  const startExpected = Math.floor(new Date(2026, 10, 1, 0, 0, 0).getTime() / 1000);
+  const endExpected = Math.floor(new Date(2026, 10, 1, 23, 59, 59).getTime() / 1000);
+  assert.equal(parseIsoToUnixSeconds('2026-11-01', 'start'), startExpected);
+  assert.equal(parseIsoToUnixSeconds('2026-11-01', 'end'), endExpected);
+  assert.equal(parseIsoToUnixSeconds('2026-11-01T12:00:00Z', 'since'), 1793534400);
+  assert.throws(() => parseIsoToUnixSeconds('2026-02-30', 'start'));
+  assert.throws(() => parseIsoToUnixSeconds('not-a-date', 'end'));
 });
 
 test('status checks version without a token or a database read', async t => {
@@ -75,7 +143,7 @@ test('sessions indicate a limited scan without treating its count as global', as
   assert.equal(result.matchedCount, 0);
 });
 
-test('reads latest and cursor pages, preserves IDs, references and repeated content', async t => {
+test('reads latest and cursor/ISO pages, preserves IDs, references and repeated content', async t => {
   const { history, calls } = await fixture(t, (url, response) => {
     assert.equal(url.pathname, '/api/chat/messages');
     assert.equal(url.searchParams.get('session-id'), 'course@chatroom');
@@ -98,20 +166,26 @@ test('reads latest and cursor pages, preserves IDs, references and repeated cont
   assert.equal(calls.at(-1).url.searchParams.get('after'), 'cursor:2');
   await history.messages({ sessionId: 'course@chatroom', since: 1794300000 });
   assert.equal(calls.at(-1).url.searchParams.get('since'), '1794300000');
+  await history.messages({ sessionId: 'course@chatroom', sinceIso: '2026-11-01T12:00:00Z' });
+  assert.equal(calls.at(-1).url.searchParams.get('since'), '1793534400');
 });
 
-test('search encodes literal keywords and inclusive Unix-second boundaries', async t => {
+test('search encodes literal keywords and supports Unix-second and ISO boundaries', async t => {
   const { history, calls } = await fixture(t, (url, response) => {
     assert.equal(url.pathname, '/api/chat/search');
     assert.equal(url.searchParams.get('keyword'), '100% & 中文_');
-    assert.equal(url.searchParams.get('start'), '1794300000');
-    assert.equal(url.searchParams.get('end'), '1794400000');
     success(response, [row(1, { _session_id: 'wxid_one' })]);
   });
   const result = await history.search({ sessionId: 'wxid_one', keyword: '100% & 中文_', start: 1794300000, end: 1794400000, limit: 1, offset: 2 });
   assert.equal(result.nextOffset, 3);
   assert.equal(result.messages[0]._session_id, 'wxid_one');
+  assert.equal(calls.at(-1).url.searchParams.get('start'), '1794300000');
+  assert.equal(calls.at(-1).url.searchParams.get('end'), '1794400000');
   assert.equal(calls.at(-1).url.searchParams.get('offset'), '2');
+
+  await history.search({ sessionId: 'wxid_one', keyword: '100% & 中文_', startIso: '2026-11-01', endIso: '2026-12-08' });
+  assert.equal(calls.at(-1).url.searchParams.get('start'), String(parseIsoToUnixSeconds('2026-11-01', 'start')));
+  assert.equal(calls.at(-1).url.searchParams.get('end'), String(parseIsoToUnixSeconds('2026-12-08', 'end')));
 });
 
 test('64-bit numeric message keys survive JSON parsing without rounding', async t => {
@@ -123,13 +197,16 @@ test('64-bit numeric message keys survive JSON parsing without rounding', async 
   assert.equal(result.messages[0].sortSeq, '9223372036854775806');
 });
 
-test('invalid ranges, empty sessions and unbounded pages fail before HTTP', async t => {
+test('invalid ranges, conflicting anchors, empty sessions and unbounded pages fail before HTTP', async t => {
   const { history, calls } = await fixture(t, () => assert.fail('unexpected query'));
   for (const args of [
     { sessionId: ' ' }, { sessionId: 'one', limit: 0 }, { sessionId: 'one', limit: 101 },
-    { sessionId: 'one', before: 'x', after: 'y' }, { sessionId: 'one', since: -1 },
+    { sessionId: 'one', before: 'x', after: 'y' }, { sessionId: 'one', since: 100, sinceIso: '2026-11-01' },
+    { sessionId: 'one', since: -1 },
   ]) await assert.rejects(history.messages(args));
   await assert.rejects(history.search({ sessionId: 'one', keyword: 'x', start: 200, end: 100 }));
+  await assert.rejects(history.search({ sessionId: 'one', keyword: 'x', start: 100, startIso: '2026-11-01' }));
+  await assert.rejects(history.search({ sessionId: 'one', keyword: 'x', end: 100, endIso: '2026-11-01' }));
   await assert.rejects(history.search({ sessionId: 'one', keyword: 'x', start: 2147483648 }));
   await assert.rejects(history.query('/config/list', {}));
   assert.equal(calls.length, 0);

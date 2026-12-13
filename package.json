@@ -1,7 +1,7 @@
 {
-  "name": "dsh-super-agent-source-wechat",
-  "version": "0.2.1",
-  "description": "Read local WeChat history through WeFlow in DeepSeek Harness and Google Antigravity.",
+  "name": "weflow-wechat-mcp",
+  "version": "1.0.0",
+  "description": "Zero-dependency stdio MCP server for reading local PC WeChat chat histories through WeFlow Rust CLI (API v2).",
   "license": "MIT",
   "author": "LeoAndJellyfish",
   "repository": {
@@ -10,33 +10,29 @@
   },
   "homepage": "https://github.com/LeoAndJellyfish/dsh-super-agent-source-wechat#readme",
   "bugs": { "url": "https://github.com/LeoAndJellyfish/dsh-super-agent-source-wechat/issues" },
-  "keywords": ["deepseek-harness", "dsh", "super-agent", "wechat", "weflow", "antigravity", "agent-skills"],
+  "keywords": ["wechat", "weflow", "mcp", "deepseek-harness", "dsh", "antigravity", "codex", "agent-skills"],
   "type": "module",
-  "main": "./index.js",
+  "bin": {
+    "weflow-wechat-mcp": "./bin/weflow-wechat-mcp.mjs"
+  },
   "scripts": {
-    "test": "node --test --test-concurrency=1 tests/weflow.test.mjs tests/antigravity.test.mjs",
-    "test:host": "node scripts/test-dsh.mjs",
-    "test:sdk": "node --test tests/dsh-host.test.mjs",
-    "check:syntax": "node --check index.js && node --check config.js && node --check weflow.js && node --check scripts/check-package.mjs && node --check scripts/install-antigravity.mjs && node --check plugins/weflow-wechat/skills/weflow-wechat/scripts/token.mjs && node --check plugins/weflow-wechat/skills/weflow-wechat/scripts/weflow-query.mjs",
+    "check:syntax": "node --check bin/weflow-wechat-mcp.mjs && node --check src/config.mjs && node --check src/token.mjs && node --check src/weflow.mjs && node --check src/mcp-server.mjs && node --check scripts/check-package.mjs && node --check scripts/install-antigravity.mjs",
+    "test": "node --test --test-concurrency=1 tests/weflow.test.mjs tests/mcp.test.mjs tests/antigravity.test.mjs",
     "check:package": "node scripts/check-package.mjs",
     "install:antigravity": "node scripts/install-antigravity.mjs"
   },
-  "engines": { "node": ">=24", "dsh": ">=0.2.2-rc.1 <0.4.0-0" },
+  "engines": { "node": ">=24" },
   "exports": {
-    ".": "./index.js",
-    "./locale/*.json": "./locale/*.json",
-    "./icon": "./icon.svg",
-    "./cordis.patch.yml": "./cordis.patch.yml",
+    ".": "./src/mcp-server.mjs",
+    "./weflow": "./src/weflow.mjs",
+    "./token": "./src/token.mjs",
+    "./config": "./src/config.mjs",
     "./package.json": "./package.json"
   },
-  "files": ["index.js", "weflow.js", "config.js", "cordis.patch.yml", "locale/*.json", "icon.svg", "README.md", "LICENSE"],
-  "dsh": { "bundle": { "patch": "./cordis.patch.yml" } },
-  "peerDependencies": {
-    "@deepseek-ai/dsh-tools": ">=0.2.2-rc.1 <0.4.0-0",
-    "@deepseek-ai/schemastery": ">=3.19.0 <4.0.0"
-  },
-  "peerDependenciesMeta": {
-    "@deepseek-ai/dsh-tools": { "optional": true },
-    "@deepseek-ai/schemastery": { "optional": true }
-  }
+  "files": [
+    "bin/weflow-wechat-mcp.mjs",
+    "src/*.mjs",
+    "README.md",
+    "LICENSE"
+  ]
 }

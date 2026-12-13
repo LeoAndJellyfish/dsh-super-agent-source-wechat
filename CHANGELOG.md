@@ -1,5 +1,14 @@
 # 更新记录
 
+## 1.0.0 — 2026-12-13
+
+**架构收拢为单一标准 MCP 核心（`weflow-wechat-mcp`）**：
+
+- **零依赖 stdio MCP Server**：新增 `bin/weflow-wechat-mcp.mjs` 与 `src/`（`config.mjs`、`token.mjs`、`weflow.mjs`、`mcp-server.mjs`），完整实现 MCP JSON-RPC 2.0 over stdio（支持 `initialize`、`ping`、`tools/list`、`tools/call`、`notifications/cancelled`），直接暴露 `wechat_status`、`wechat_sessions`、`wechat_messages`（含 `sinceIso`）和 `wechat_search`（含 `startIso`/`endIso`）。
+- **与 DSH 宿主版本解耦**：DSH 0.3+ 改走官方「插件 → 连接器」导入/配置本 MCP 服务，不再依赖 `@deepseek-ai/dsh-tools`、`@deepseek-ai/schemastery`、`cordis.patch.yml` 与宿主版本区间；需要旧版 DSH `0.2.x` 原生插件的用户可继续使用历史 `v0.2.1` Release。
+- **消除代码重复**：删除仓库内复制给 Antigravity 的 `config.js`、`weflow.js`、`weflow-query.mjs` 等脚本副本；Antigravity 插件（[plugins/weflow-wechat](plugins/weflow-wechat/README.md)）升级为通过 `mcp_config.json` 挂载 `${PLUGIN_ROOT}/server/bin/weflow-wechat-mcp.mjs`，`SKILL.md` 精简为纯查询策略与安全规范，`install-antigravity.mjs` 与 `check-package.mjs` 在安装/打包阶段自动装配共享服务端文件。
+- **完整验证与产物**：新增 `tests/mcp.test.mjs`，全量测试涵盖客户端核心、真实 stdio MCP 协议往返及 Antigravity 打包产物可执行性；发布 `weflow-wechat-mcp-1.0.0.tgz` 与 `weflow-wechat-antigravity-1.0.0.zip`。
+
 ## 0.2.1 — 2026-12-13
 
 - 扩展 DSH 兼容声明至 `>=0.2.2-rc.1 <0.4.0-0`（适配桌面版 `0.3.0-rc.1` 与 `0.3.x` 系列），并将 peer 依赖范围调整为 `@deepseek-ai/dsh-tools >=0.2.2-rc.1 <0.4.0-0`、`@deepseek-ai/schemastery >=3.19.0 <4.0.0`。
